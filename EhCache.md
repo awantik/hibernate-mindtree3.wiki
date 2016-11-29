@@ -25,5 +25,53 @@ EhCache is one Secondary Cache that goes well with Hibernate. This is provided b
 * In case of changes to database directly, you need to invalidate the cache.   
 
 
+## Secondary Level Cache Configuration
+* To make an Entity class eligible for caching, annotate with
+  `@Cache(usage=CacheConcurrencyStrategy.READ_ONLY, region="student")`
+    - Enable read-only cache (this is cache strategy). 
+    - The name of cache region is "student" 
 
+* Changes in hibernate.cfg. Enabling EhCache. Providing configuration for EhCache in file ehcahe.xml
+
+   `<property name="hibernate.cache.region.factory_class">org.hibernate.cache.ehcache.EhCacheRegionFactory</property>`
+   `<property name="hibernate.cache.use_second_level_cache">true</property>`
+   `<property name="hibernate.cache.use_query_cache">true</property>`
+   `<property name="net.sf.ehcache.configurationResourceName">ehcache.xml</property>`
+
+* Configuration in ehcache.xml
+   - disk of storing cache
+   - Heap Memory allowed to store cache, algorithm etc configurations
+    
+`<?xml version="1.0" encoding="UTF-8"?>`
+`<ehcache xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"`
+	`xsi:noNamespaceSchemaLocation="ehcache.xsd" updateCheck="true"`
+	`monitoring="autodetect" dynamicConfig="true">`
+
+	`<diskStore path="java.io.tmpdir/ehcache" />`
+
+	`<defaultCache maxEntriesLocalHeap="10000" eternal="false"`
+		`timeToIdleSeconds="120" timeToLiveSeconds="120" diskSpoolBufferSizeMB="30"`
+		`maxEntriesLocalDisk="10000000" diskExpiryThreadIntervalSeconds="120"`
+		`memoryStoreEvictionPolicy="LRU" statistics="true">`
+		`<persistence strategy="localTempSwap" />`
+	`</defaultCache>`
+
+	`<cache name="student" maxEntriesLocalHeap="10000" eternal="false"`
+		`timeToIdleSeconds="5" timeToLiveSeconds="10">`
+		`<persistence strategy="localTempSwap" />`
+	`</cache>`
+
+	`<cache name="org.hibernate.cache.internal.StandardQueryCache"`
+		`maxEntriesLocalHeap="5" eternal="false" timeToLiveSeconds="120">`
+		`<persistence strategy="localTempSwap" />`
+	`</cache>`
+
+	`<cache name="org.hibernate.cache.spi.UpdateTimestampsCache"`
+		`maxEntriesLocalHeap="5000" eternal="true">`
+		`<persistence strategy="localTempSwap" />`
+	`</cache>`
+`</ehcache>`
+ 
+ 
+    
  
